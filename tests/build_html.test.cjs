@@ -57,3 +57,39 @@ test('manuscript HTML is inert and script links are removed',()=>{
 });
 
 
+
+test('renders inline and numbered display math with offline fonts', () => {
+ const manuscript = String.raw`样本 \(x_i\) 的均值为
+
+\[
+\bar{x}=\frac{1}{N}\sum_{i=1}^{N}x_i.\tag{1}
+\]`;
+ build(manuscript, (result, html) => {
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).renderedMath, 2);
+  assert.match(html, /<msub>/);
+  assert.match(html, /<mfrac>/);
+  assert.match(html, /class="tag"/);
+  assert.match(html, /url\(data:font\/woff2;base64,/);
+  assert.doesNotMatch(html, /url\(["']?fonts\//);
+ });
+});
+
+test('preserves literal math in code and leaves currency alone', () => {
+ const literal = String.raw`\(x_i\)`;
+ const manuscript = ['Price: $5. Inline code: `' + literal + '`.', '', '```tex', literal, '```'].join('\n');
+ build(manuscript, (result, html) => {
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).renderedMath, 0);
+  assert.ok(html.includes('<code>' + literal + '</code>'));
+  assert.ok(html.includes('$5'));
+ });
+});
+
+test('rejects malformed formulas before writing the reader', () => {
+ build(String.raw`\(\frac{1}\)`, (result, html) => {
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /KaTeX parse error/);
+  assert.equal(html, '');
+ });
+});

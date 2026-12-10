@@ -1,13 +1,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL,fileURLToPath} = require('node:url');
-const usage = 'node scripts/build_html.cjs --input FILE --output FILE [--title TEXT] [--marked-module PATH] [--style-css FILE]';
+const usage = 'node scripts/build_html.cjs --input FILE --output FILE [--title TEXT] [--marked-module PATH] [--style-css FILE] [--katex-module PATH]';
 const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function main(){
  const options={},args=process.argv.slice(2);
  if(args.length===1&&args[0]==='--help'){console.log(usage);return;}
  for(let i=0;i<args.length;i+=2){
-  if(!['--input','--output','--title','--marked-module','--style-css'].includes(args[i])||!args[i+1]||args[i+1].startsWith('--'))throw Error(usage);
+  if(!['--input','--output','--title','--marked-module','--style-css','--katex-module'].includes(args[i])||!args[i+1]||args[i+1].startsWith('--'))throw Error(usage);
   options[args[i].slice(2)]=args[i+1];
  }
  if(!options.input||!options.output)throw Error(usage);
@@ -18,6 +18,7 @@ async function main(){
  const assets=path.resolve(__dirname,'../assets');
  let count=0,index=0;const toc=[];
  const parser=new Marked({gfm:true});
+ const math=require('./math.cjs').addMath(parser,options['katex-module']);
  parser.use({renderer:{
   // Display manuscript HTML as text instead of executing it.
   html({text}){return escape(text);},
@@ -53,12 +54,10 @@ async function main(){
  const title=escape(options.title||'论文中文译稿');
  const sourceCss=options['style-css']?fs.readFileSync(path.resolve(options['style-css']),'utf8'):'';
  if(/<\/style/i.test(sourceCss))throw Error('Stylesheet must not contain HTML closing tags');
- const css=fs.readFileSync(path.join(assets,'reader.css'),'utf8')+'\n'+fs.readFileSync(path.join(assets,'image_viewer.css'),'utf8')+'\n'+fs.readFileSync(path.join(assets,'paper.css'),'utf8')+'\n'+sourceCss;
+ const css=fs.readFileSync(path.join(assets,'reader.css'),'utf8')+'\n'+fs.readFileSync(path.join(assets,'image_viewer.css'),'utf8')+'\n'+fs.readFileSync(path.join(assets,'paper.css'),'utf8')+'\n'+sourceCss+'\n'+math.css;
  const script=fs.readFileSync(path.join(assets,'image_viewer.js'),'utf8');
  const html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>'+css+'</style></head><body><nav aria-label="章节目录"><strong>Paper Reader</strong><span class="nav-subtitle">A little closer to the paper.</span><span class="nav-label">CONTENTS</span><div class="nav-links">'+toc.join('')+'</div></nav><main><header class="reader-header"><span>PAPER / TRANSLATION</span><span>TEXT · FIGURES · DETAILS</span></header>'+content+'</main><script>'+script+'</script></body></html>';
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,html,'utf8');
- console.log(JSON.stringify({output,embeddedImages:count,bytes:Buffer.byteLength(html)}));
+ console.log(JSON.stringify({output,embeddedImages:count,renderedMath:math.count,bytes:Buffer.byteLength(html)}));
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});
-
-

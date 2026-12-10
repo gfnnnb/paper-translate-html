@@ -1,77 +1,58 @@
-# 使用资源
+# 制作与检查
 
-## 准备源文件与图表
+以下命令从 Skill 根目录运行。构建与导出需要 Node.js 20+、marked、KaTeX、Playwright 和 Chromium；提取图表需要 Python 3.10+、pypdf、pdfplumber 和 Pillow。路径、图像键和坐标均为示例，使用前先核对当前原稿。
 
-先阅读原论文，包括双栏顺序、页内图表边界和附录。Markdown、HTML、图片及核验截图放在本次任务专用临时目录；输出目录仅保存最终 PDF。使用通用文件名，例如 `figure-04.png`、`table-02.png`。以下路径和页码仅展示语法，实际调用必须来自当前文档。
+## 提取图表
 
-Python 依赖：`pypdf`、`pdfplumber`、`Pillow`，区域渲染还需要 pdfplumber 的渲染依赖。使用环境已有依赖，缺失时只补需要的包。
-
-```text
+```sh
 python scripts/pdf_asset.py list paper.pdf --page 7
-python scripts/pdf_asset.py image paper.pdf --page 7 --key /Im4 --output assets/figure-04.png
-python scripts/pdf_asset.py crop paper.pdf --page 3 --bbox 313 399 513 683 --dpi 400 --output assets/table-02.png
+python scripts/pdf_asset.py image paper.pdf --page 7 --key /Im4 --output work/assets/figure-04.png
+python scripts/pdf_asset.py crop paper.pdf --page 3 --bbox 313 399 513 683 --dpi 400 --output work/assets/table-02.png
 ```
 
-页码从 1 开始。`--bbox` 单位为 PDF 点，顺序为 `x0 top x1 bottom`，原点为页面左上角。列表结果包含原始像素尺寸与页面位置，便于区分单图与复合图；不要自动把所有图片对象都当作论文插图。`image` 保留原始分辨率，但可能不包含 PDF 层面的叠加文字、透明遮罩或变换；导出后必须和页面对照，无法完整保真时改用整个区域渲染。
+页码从 1 开始。区域顺序为 `x0 top x1 bottom`，原点在页面左上角，单位为 PDF 点。单图提取后对照原页，若缺少叠加文字、线条或遮罩，改用完整区域截图。同一图像重复放置时，用 `--bbox` 选定此次的位置。
 
-## 编写译稿与构建 HTML
+脚本在图片旁写入同名 `.layout.json`。其中 `width_pt` 记录原稿显示宽度，72 点为 1 英寸。构建器读入此宽度，将原始图像字节内嵌到 HTML。必要时可增加 `display_width_pt` 调整显示宽度。没有尺寸记录的旧图回退至 100 mm，并按可用栏宽缩小。
 
-`pdf_asset.py` 提取图片或截图时，在图片旁生成同名 `.layout.json`，记录原页码、区域坐标及 `width_pt`（原稿显示宽度，单位为 PDF 点，72 点 = 1 英寸）。同一图像在原稿出现多次时，用 `--bbox` 指定本次使用的位置。使用其他提取工具时也须保存该记录，例如 `figure-04.layout.json` 内容为 `{"source_page":8,"source_bbox_pt":[166,160,443,306],"width_pt":277}`。构建器自动读取并内嵌尺寸；像素数据仍按原分辨率保留。仅在可读性检查后需要放大时，添加 `display_width_pt` 覆盖显示宽度，保留原始 `width_pt` 供核对。缺失尺寸的旧图片暂按 100 mm 保守显示并输出警告；正式交付前应补齐原稿尺寸，不能将回退尺寸当成已核验的原尺寸。
+## 译稿与公式
 
-标题、正文和图注写入 Markdown。只编入论文原有内容及其翻译，不添加译文范围提示框、译者备注或其他制作与阅读说明；必要的交付说明留在聊天消息中。图表用相对路径插入，不把截图数据转写成 Markdown 表格：
+将图片以相对于 Markdown 的路径插入，例如 `![表 2 英文原表](assets/table-02.png)`。表题置于图片前，图题置于图片后，以“表 2：”或“图 2：”开头，导出器可将其与对应图表组合。
+
+行内公式使用 `\(...\)`，独立公式使用单独成段的 `\[...\]`。保留原编号，例如：
 
 ```markdown
-# 当前论文的中文题目
+样本 \(x_i\) 的均值为
 
-## 3 实验结果
-
-中文正文……
-
-**表 2：数据集统计。**
-
-![表 2 英文原表截图](assets/table-02.png)
+\[
+\bar{x}=\frac{1}{N}\sum_{i=1}^{N}x_i.\tag{1}
+\]
 ```
 
-构建器依赖 Node 的 `marked`。如果正常模块解析可用，省略 `--marked-module`；否则将当前环境提供的 `marked` 模块路径作为参数传入。它只内嵌本地 PNG/JPEG/WebP/GIF 图片，遇到不存在的图片或远程图片会报错，不默默交付缺图文件。
+代码围栏与行内代码可用于展示字面语法。美元符号按普通文本处理。构建器遇到公式时调用 KaTeX，内嵌数学字体并报告 `renderedMath`。解析失败时先修正译稿或换用经核对的原公式截图，再重新构建。
 
-```text
-node scripts/build_html.cjs --input tmp/paper-zh.md --output tmp/paper-zh.html --title "论文中文译稿" --marked-module PATH_TO_MARKED
+## 构建 HTML
+
+```sh
+node scripts/build_html.cjs --input work/paper-zh.md --output work/paper-zh.html --title "论文中文题目"
 ```
 
-HTML 包含全部图片、CSS 和查看器脚本，无需外部图片文件即可阅读；Markdown 副本仍依赖旁边的图片目录。长公式需要另行适配数学排版并验证，不能将未正确渲染的 LaTeX 当作已完成公式。
+构建器内嵌本地 PNG、JPEG、WebP 和 GIF。远程或缺失图片将导致构建失败。Markdown 内的 HTML 会显示为文本。使用环境预装模块时，可指定 `--marked-module PATH` 和 `--katex-module PATH`。
 
-## 导出留存用 PDF
-
-### 字体与颜色
-
-先从原稿文字属性和页面截图核对正文字体、颜色、标题及强调样式。默认 `assets/paper.css` 使用黑色衬线正文，不添加标题横线；这只是回退样式，不代表已匹配原稿。为当前论文编写可信的本地 `source-style.css`，构建时追加 `--style-css tmp/source-style.css`，例如：
+默认样式见 `assets/paper.css`。按需追加 `--style-css work/source-style.css`，覆盖如 `--paper-font`、`--paper-body-size`、`--paper-heading-color` 等变量。使用已核对的局部样式保留原文彩色强调。双栏打印可从以下样式开始，分栏阅读顺序、长公式与跨栏位置仍需对照原文调整。
 
 ```css
-:root {
-  --paper-font: "Times New Roman", "SimSun", serif;
-  --paper-heading-font: "Times New Roman", "SimSun", serif;
-  --paper-color: #000000;
-  --paper-heading-color: #000000;
-  --paper-link-color: #0000ff;
-  --paper-body-size: 10.5pt;
-  --paper-title-size: 18pt;
-  --paper-h2-size: 12pt;
-  --paper-h3-size: 11pt;
+@media print {
+  main { column-count: 2; column-gap: 6mm; }
+  main > h1 { column-span: all; }
 }
 ```
 
-上面只是配置示例，按原稿实测值修改。用 Markdown 粗体／斜体保留对应强调。局部彩色修订文字不能仅靠全局变量表示：在构建后的 HTML 中，对经过核对的对应译文加受控样式类，再在本地样式中定义颜色并验证 PDF。构建器继续将原始 Markdown 内 HTML 当作文本，不为保留样式执行论文中的 HTML 或脚本。样式文件由制作流程编写，不直接执行论文附带的代码。检查实际嵌入字体与渲染颜色，不能仅凭 CSS 声称字体匹配。
+## 导出与核验
 
-复用已核验的 HTML，并使用当前环境提供的 Playwright 和 Chromium/Edge。可通过 `--playwright-module` 指定模块目录，`--browser-path` 指定浏览器程序；不要把当前机器的路径固化到技能脚本。若当前环境有 PDF 技能，遵循其创建记录与渲染检查要求。
-
-```text
-node scripts/export_pdf.cjs --input tmp/paper-zh.html --output output/paper-zh.pdf --title "论文中文译稿" --playwright-module PATH_TO_PLAYWRIGHT --browser-path PATH_TO_CHROMIUM
+```sh
+node scripts/export_pdf.cjs --input work/paper-zh.html --output output/paper-zh.pdf --title "论文中文题目"
 ```
 
-脚本等待字体与图片加载，去掉侧栏与弹窗，展开图表，组合图注与图片，再以 A4 导出带书签和页码的 PDF。正文仍为文本，原图表保持图像。该脚本面向本技能生成的 `main`、`.figure` 与 `.equation` 阅读版结构；其他结构应先检查再适配。图表特殊尺寸或超长图注仍需检查实际分页，必要时局部调整。
+导出器使用 Playwright 和 Chromium，支持 `--playwright-module PATH` 及 `--browser-path PATH`。它会等待字体与图像就绪，移除阅读控件，输出带页码和书签的 A4 PDF。转换已有 HTML 时先确认正文、图表及公式使用兼容结构（`main`、`.figure`、`.equation`），必要时在工作副本中适配。
 
-用 PDF 文本提取检查正文、附录和页数，用渲染页检查图注归属、孤立标题、公式、表格小字及页面边界。确认字体已嵌入、全部图片保留。核验通过后仅交付 PDF，清理本次生成的临时文件，不创建 ZIP；清理前核实绝对路径确属本次临时目录，保留原始材料和此前已有文件。
-
-## 验证
-
-默认以最终 PDF 的完整性和渲染检查为准。仅当用户另行要求 HTML 时，检查网页最宽表格、最密集图表、窄屏排版及图片缩放控件。截图不会增加位图源的实际信息；只有实看可读才能交付。
+用 PDF 文本提取工具核对标题、章节、附录及图表编号。渲染代表页检查字号、图注归属与裁切，公式密集页重点检查数学字体、基线、上下标与编号。需要另交 HTML 时，再核验离线打开、章节导航和图片放大。

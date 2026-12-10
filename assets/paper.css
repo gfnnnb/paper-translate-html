@@ -1,6 +1,6 @@
 /* Neutral fallback. Use --style-css for typography inspected in the source PDF. */
 :root {
-  --paper-font: "Times New Roman", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --paper-font: "Times New Roman", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --paper-heading-font: var(--paper-font);
   --paper-color: #000000;
   --paper-heading-color: var(--paper-color);

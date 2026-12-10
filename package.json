@@ -1,6 +1,6 @@
 {
   "name": "paper-translate-html",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Fast, efficient paper translation workflows with searchable PDFs and original figures.",
   "license": "MIT",
@@ -8,13 +8,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "demo": "node scripts/build_html.cjs --input examples/demo-zh.md --output examples/demo-zh.html --title 论文翻译效果展示",
+    "demo": "node scripts/build_html.cjs --input examples/demo-zh.md --output examples/demo-zh.html --title \u8bba\u6587\u7ffb\u8bd1\u6548\u679c\u5c55\u793a",
     "test": "node --test tests/build_html.test.cjs"
   },
   "dependencies": {
+    "katex": "^0.16.22",
     "marked": "17.0.5",
     "playwright": "^1.56.0"
   }
 }
-
-
