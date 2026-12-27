@@ -19,6 +19,7 @@ const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;',
     // Export only self-contained/local reader resources.
     await page.route(/^https?:\/\//, route => route.abort());
     await page.goto(pathToFileURL(input).href, {waitUntil:'load'});
+    if (args.title) await page.evaluate(value => { document.title = value; }, args.title);
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([...document.querySelectorAll('main img')].map(img => img.decode()));
@@ -40,7 +41,10 @@ const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;',
       // Keep the source image and its Chinese caption on the same page.
       document.querySelectorAll('.figure:not(.equation)').forEach(fig => {
         const previous = fig.previousElementSibling, next = fig.nextElementSibling;
-        const isCaption = p => p?.tagName === 'P' && /^(图|表)\s*\d+\s*[:：]/.test(p.textContent.trim());
+        const key=fig.querySelector('img')?.alt.replace(/\s+/g,'');
+        if (/^(?:式|无编号式|原页)/.test(key)) return;
+        const isCaption=p=>p?.tagName==='P' && /^(图|表)\s*[A-Za-z0-9.]+\s*[:：]/.test(p.textContent.trim()) &&
+          (!/^[图表][A-Za-z0-9.]+$/.test(key) || p.textContent.replace(/\s+/g,'').split(/[：:]/)[0]===key);
         if (isCaption(next) && /^图/.test(next.textContent.trim())) fig.append(next);
         if (isCaption(previous) && /^表/.test(previous.textContent.trim())) fig.prepend(previous);
       });
@@ -72,12 +76,17 @@ const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;',
       * {-webkit-print-color-adjust:exact;print-color-adjust:exact}
     `});
     await page.emulateMedia({media:'print'});
+    let source=null;
+    if(await page.locator('main > .source-page').count()){
+      await page.addStyleTag({path:path.join(__dirname,'../assets/source-print.css')});
+      source=await require('./source_layout.cjs').typeset(page);
+    }
     const title = escape(args.title || '论文中文译稿');
     fs.mkdirSync(path.dirname(output),{recursive:true});
-    await page.pdf({path:output,format:'A4',preferCSSPageSize:true,printBackground:true,displayHeaderFooter:true,
+    await page.pdf({path:output,format:'A4',preferCSSPageSize:true,printBackground:true,displayHeaderFooter:!source,
       headerTemplate:`<div style="font-size:8px;color:#69787d;width:100%;margin:0 18mm;">${title}</div>`,
       footerTemplate:'<div style="font-size:8px;color:#69787d;text-align:center;width:100%;"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',
       tagged:true,outline:true});
-    console.log(JSON.stringify({output,bytes:fs.statSync(output).size}));
+    console.log(JSON.stringify({output,source,bytes:fs.statSync(output).size}));
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exit(1)});
