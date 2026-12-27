@@ -1,3 +1,5 @@
+**简体中文** / [English](workflow.en.md)
+
 [← 返回首页](../README.md)　·　[安装](../README.md#安装)　·　[跑通示例](../examples/README.md#复现双栏示例)
 
 # 从原稿到中文 PDF

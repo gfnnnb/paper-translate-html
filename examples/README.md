@@ -1,3 +1,5 @@
+**简体中文** / [English](README.en.md)
+
 [← 返回首页](../README.md)　·　[安装](../README.md#安装)　·　[制作指南](../references/workflow.md)
 
 # 论文翻译示例

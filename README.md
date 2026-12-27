@@ -1,34 +1,47 @@
-[![论文翻译 · Paper Translate | Codex Skill，点击查看双栏中文 PDF](docs/cover.jpg)](examples/layout-zh.pdf)
+<p align="center">
+  <strong>简体中文</strong> &nbsp; / &nbsp; <a href="README.en.md">English</a>
+</p>
+
+[![Paper Translate · 论文翻译，点击查看双栏中文 PDF](docs/cover.jpg)](examples/layout-zh.pdf)
 
 <p align="center">
-  <a href="examples/layout-zh.pdf"><strong>中文 PDF</strong></a> ·
+  <a href="examples/layout-zh.pdf"><strong>看中文 PDF</strong></a> ·
   <a href="examples/README.md">原文对照</a> ·
   <a href="#安装">安装</a> ·
   <a href="references/workflow.md">制作指南</a>
 </p>
 
-**把英文论文译成可检索、可复制的中文 PDF。** Codex 翻译正文、图注和附录，保留原图、原表和独立公式，无需另配翻译 API。
+**用中文读论文，原图、原表和公式就在手边。** Paper Translate 是一款开源 Codex Skill，能把英文论文译成可检索、可复制的中文 PDF，也能生成适合手机阅读的离线 HTML。翻译由 Codex 完成，无需另配翻译 API。
 
 ## 使用
 
-[安装 Skill](#安装) 后，新建 Codex 会话，附上论文 PDF，发送下面这句话。
+[安装 Skill](#安装) 后，在新的 Codex 会话中附上英文 PDF，发送下面这句话。
 
 ```text
 $paper-translate-html
 翻译全文，保留原稿版式，交付中文 PDF。
 ```
 
-只想读某一节，可以指定章节。想在手机上看图表，加一句「再给我一份离线 HTML」。
+只关注结果时，可以指定「只翻译实验和附录，保留所有结果表」。想在手机上放大图表，可以加一句「再给我一份离线 HTML」。
 
 ## 阅读示例
 
-**双栏 PDF**　[英文原稿](examples/layout-en.pdf) · [中文译文](examples/layout-zh.pdf) · [并排对照](examples/README.md#双栏论文)
+### 双栏论文，原文与译文对照
 
-译文沿用原稿的纸张和栏数。图 1 横跨两栏，式（1）保留原编号。中文变长时可自然续页，章节书签方便跳转。
+[英文原稿](examples/layout-en.pdf) · [中文译文](examples/layout-zh.pdf) · [查看完整对照](examples/README.md#双栏论文)
 
-**离线 HTML**　[示例文件](examples/demo-zh.html) · [放大表格](docs/zoom.jpg) · [单栏 PDF](examples/demo-zh.pdf)
+留意左栏的式（1）和横跨两栏的图 1。译文保留了公式编号和图内英文，把图注译成中文。点下图可以打开完整页面。
 
-下载后用浏览器打开，点目录跳转章节，点图表查看原始尺寸。图片和数学字体随文件保存。
+[![同一页论文的英文原稿和中文译文，保留双栏、编号公式与跨栏图](docs/compare-zh.jpg)](examples/README.md#双栏论文)
+
+- **沿用原稿版式**　逐页识别纸张尺寸和单双栏，长译文可自然续页。用章节书签跳转，搜索关键词定位段落。
+- **逐页核对图表**　构建时检查页序和素材归属，导出后核对裁图像素和出现次数。[了解检查范围](references/workflow.md#复核成品)
+
+### 离线阅读，点开图表看细节
+
+[下载 HTML 示例](examples/demo-zh.html) · [放大表格](docs/zoom.jpg) · [单栏 PDF](examples/demo-zh.pdf)
+
+在 GitHub 文件页选择 **Download raw file**，用浏览器打开下载的 HTML。图片和数学字体随文件保存，断网后也能跳转章节、放大图表。
 
 [![同一份离线 HTML 在电脑和手机上的实际阅读效果，点击查看表格放大效果](docs/reader.jpg)](docs/zoom.jpg)
 
@@ -105,6 +118,12 @@ npx playwright install chromium
 可以直接复用译稿。普通 Markdown 默认导出 A4 单栏，已有兼容的本地 HTML 可直接转成 PDF。[查看导出命令](references/workflow.md#构建与导出)
 
 </details>
+
+## 分享与反馈
+
+如果它帮你读懂了一篇论文，欢迎给项目一个 **Star**。也可以把[中文海报](docs/share-zh.jpg)或[英文海报](docs/share-en.jpg)分享给同学。
+
+遇到错栏、图表裁切或公式遗漏？欢迎在 [Issues](https://github.com/gfnnnb/paper-translate-html/issues) 留下页码、预期效果和可以公开的局部截图，方便我们复现。
 
 ---
 
