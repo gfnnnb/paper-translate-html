@@ -1,0 +1,3 @@
+/* Match the original example's dark text and teal section headings. */
+:root { --paper-color: #162f2e; }
+main h2 { --paper-heading-color: #0d6259; }

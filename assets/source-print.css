@@ -1,0 +1,19 @@
+html,body {margin:0!important;padding:0!important;color:var(--paper-color)!important;background:white!important}
+main {width:auto!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+main .source-page {display:flow-root;margin:0;break-before:page;column-fill:balance;color:var(--paper-color);text-align:justify;overflow-wrap:anywhere}
+main .source-page:first-child {break-before:auto}
+main .source-page :is(h1,h2,h3,h4) {color:var(--paper-heading-color);font-family:var(--paper-heading-font);margin:.6em 0 .23em;line-height:1.32;border:0;padding:0;letter-spacing:0}
+main .source-page h1 {column-span:all;text-align:center;font-size:1.8em!important;line-height:1.27;margin:0 auto 7pt;text-wrap:balance}
+main .source-page > :is(.authors,.span,h1) + :is(h2,h3,h4) {margin-top:0}
+main .source-page h2 {font-size:1.28em!important}
+main .source-page h3 {font-size:1.13em!important}
+main .source-page h4 {font-size:1.02em!important}
+main .source-page p {font-size:inherit;line-height:inherit;margin:var(--space) 0;text-align:justify;orphans:2;widows:2}
+main .source-page .authors {column-span:all;font:inherit;font-size:.95em;line-height:1.32;text-align:center;margin:4pt 0 12pt;color:inherit}
+main .source-page .span {column-span:all}
+main .source-page .span.figure {margin-block:8pt!important}
+main .source-page .figure {margin:4pt auto!important;break-inside:avoid}
+main .source-page .figure img {max-height:calc(var(--height)*.76)!important;width:var(--figure-width,100%)!important;height:auto!important;object-fit:contain;margin:2pt auto!important}
+main .source-page .figure p {font:inherit;font-size:.9em;line-height:1.28;margin:2pt 0;color:var(--paper-color);font-weight:600}
+main .source-page .equation,main .source-page .katex-display {margin:3pt auto!important;break-inside:avoid}
+main .source-page .formula img {max-width:100%;margin:1pt auto!important}

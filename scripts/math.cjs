@@ -11,7 +11,14 @@ function addMath(parser, modulePath) {
    catch { throw Error('Math requires KaTeX. Install katex in the task runtime and pass --katex-module PATH.'); }
    katex = require(entry);
    const dist = path.dirname(entry);
-   css = fs.readFileSync(path.join(dist, 'katex.min.css'), 'utf8').replace(/url\(([^)]+)\)/g, (_, value) => {
+   // Chromium and modern offline readers only need the WOFF2 variant.
+   // Keep the original source list if a custom KaTeX build lacks that variant.
+   const stylesheet = fs.readFileSync(path.join(dist, 'katex.min.css'), 'utf8');
+   const compact = stylesheet.replace(/src:([^;}]+)/g, (rule, sources) => {
+    const woff2 = sources.split(',').find(url => url.includes('.woff2'));
+    return woff2 ? 'src:' + woff2 : rule;
+   });
+   css = compact.replace(/url\(([^)]+)\)/g, (_, value) => {
     const name = value.replace(/["']/g, '');
     const local = path.resolve(dist, name);
     if (!local.startsWith(dist + path.sep)) throw Error('Invalid KaTeX font path');
